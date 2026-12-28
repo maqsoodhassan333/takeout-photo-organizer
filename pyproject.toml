@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fix-takeout-photos"
 version = "0.1.0"
-description = "Report on and export takeout photos and videos"
+description = "Report on and restore takeout photos and videos"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Maqsood" }]

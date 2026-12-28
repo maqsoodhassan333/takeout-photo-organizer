@@ -60,7 +60,7 @@ class ReportCommandTests(_FixtureTestCase):
         self.assertNotIn(PHONE_IMAGE, out)
 
 
-class ExportCommandTests(_FixtureTestCase):
+class RestoreCommandTests(_FixtureTestCase):
     def setUp(self):
         super().setUp()
         self.source = self.tmp / "source"
@@ -69,7 +69,7 @@ class ExportCommandTests(_FixtureTestCase):
 
     def _run(self, origin: str = "all", dry_run: bool = False,
              media_type: str = "all", no_metadata: bool = True) -> int:
-        return ftp.cmd_export(
+        return ftp.cmd_restore(
             Namespace(source=self.source, output=self.output, origin=origin, dry_run=dry_run,
                       media_type=media_type, no_metadata=no_metadata)
         )
@@ -111,14 +111,14 @@ class ExportCommandTests(_FixtureTestCase):
         self.assertTrue((self.output / f"{Path(PHONE_IMAGE).stem}-1.jpg").exists())
 
     def test_missing_source_dir(self):
-        code = ftp.cmd_export(
+        code = ftp.cmd_restore(
             Namespace(source=self.tmp / "nope", output=self.output, origin="all", dry_run=False,
                       media_type="all", no_metadata=True)
         )
         self.assertEqual(code, 1)
 
 
-class RealFixtureExportTests(_FixtureTestCase):
+class RealFixtureRestoreTests(_FixtureTestCase):
     """Integration test against the real tests/google_takeout fixtures."""
 
     def setUp(self):
@@ -126,7 +126,7 @@ class RealFixtureExportTests(_FixtureTestCase):
         self.output = self.tmp / "output"
 
     def _run(self, origin: str) -> int:
-        return ftp.cmd_export(
+        return ftp.cmd_restore(
             Namespace(source=FIXTURES, output=self.output, origin=origin, dry_run=False,
                       media_type="all", no_metadata=True)
         )
@@ -134,7 +134,7 @@ class RealFixtureExportTests(_FixtureTestCase):
     def test_fixture_dir_present(self):
         self.assertTrue(FIXTURES.is_dir(), "tests/google_takeout fixture missing")
 
-    def test_export_all(self):
+    def test_restore_all(self):
         self.assertEqual(self._run("all"), 0)
         names = {p.name for p in self.output.iterdir()}
         self.assertEqual(
@@ -142,17 +142,17 @@ class RealFixtureExportTests(_FixtureTestCase):
             {DESKTOP_IMAGE, PARTNER_IMAGE, PHONE_IMAGE, PHONE_IMAGE_2, VIDEO},
         )
 
-    def test_export_phone_only(self):
+    def test_restore_phone_only(self):
         self.assertEqual(self._run("phone"), 0)
         names = {p.name for p in self.output.iterdir()}
         self.assertEqual(names, {PHONE_IMAGE, PHONE_IMAGE_2, VIDEO})
 
-    def test_export_desktop_only(self):
+    def test_restore_desktop_only(self):
         self.assertEqual(self._run("desktop"), 0)
         names = {p.name for p in self.output.iterdir()}
         self.assertEqual(names, {DESKTOP_IMAGE})
 
-    def test_export_partner_only(self):
+    def test_restore_partner_only(self):
         self.assertEqual(self._run("partner"), 0)
         names = {p.name for p in self.output.iterdir()}
         self.assertEqual(names, {PARTNER_IMAGE})
@@ -228,7 +228,7 @@ class OrganizeCommandTests(_FixtureTestCase):
         self.assertEqual(code, 1)
 
 
-class ExportOrganizeCommandTests(_FixtureTestCase):
+class RestoreOrganizeCommandTests(_FixtureTestCase):
     def setUp(self):
         super().setUp()
         self.source = self.tmp / "source"
@@ -238,13 +238,13 @@ class ExportOrganizeCommandTests(_FixtureTestCase):
     def _run(self, by: str = "year", origin: str = "all", media_type: str = "all",
              no_metadata: bool = True, metadata_only: bool = False,
              dry_run: bool = False) -> int:
-        return ftp.cmd_export_organize(
+        return ftp.cmd_restore_organize(
             Namespace(source=self.source, output=self.output, by=by, origin=origin,
                       media_type=media_type, no_metadata=no_metadata,
                       metadata_only=metadata_only, dry_run=dry_run)
         )
 
-    def test_export_then_organize(self):
+    def test_restore_then_organize(self):
         _copy_media(self.source, DESKTOP_IMAGE, with_metadata=True)
         self.assertEqual(self._run(by="date"), 0)
         # photoTakenTime 1525633668 -> 2018-05-06
@@ -269,7 +269,7 @@ class ExportOrganizeCommandTests(_FixtureTestCase):
         self.assertFalse(self.output.exists())
 
     def test_missing_source_dir(self):
-        code = ftp.cmd_export_organize(
+        code = ftp.cmd_restore_organize(
             Namespace(source=self.tmp / "nope", output=self.output, by="year", origin="all",
                       media_type="all", no_metadata=True, metadata_only=False, dry_run=False)
         )

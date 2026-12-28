@@ -64,7 +64,7 @@ class MetadataWriteTests(_FixtureTestCase):
         self.output = self.tmp / "output"
 
     def _run(self) -> int:
-        return ftp.cmd_export(
+        return ftp.cmd_restore(
             Namespace(source=self.source, output=self.output, origin="all", dry_run=False,
                       media_type="all", no_metadata=False)
         )

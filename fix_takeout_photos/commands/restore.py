@@ -1,4 +1,4 @@
-"""The ``export`` command: copy media, set timestamps, write metadata."""
+"""The ``restore`` command: copy media, set timestamps, write metadata."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from ..files import iter_media, set_file_timestamps
 from ..metadata import classify_origin, effective_timestamp, load_metadata
 
 
-def cmd_export(args: argparse.Namespace) -> int:
+def cmd_restore(args: argparse.Namespace) -> int:
     source = args.source.resolve()
     if not source.is_dir():
         print(f"error: not a directory: {source}", file=sys.stderr)
@@ -75,5 +75,5 @@ def cmd_export(args: argparse.Namespace) -> int:
 
     verb = "would be copied" if args.dry_run else "copied"
     suffix = f", {skipped_origin} skipped by origin filter" if skipped_origin else ""
-    print(f"export: {copied} file(s) {verb}{suffix}")
+    print(f"restore: {copied} file(s) {verb}{suffix}")
     return 0

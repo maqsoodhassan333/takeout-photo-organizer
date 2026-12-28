@@ -87,4 +87,4 @@ def _set_birth_time_best_effort(path: Path, ts: int) -> None:
         finally:
             kernel32.CloseHandle(handle)
     except Exception:
-        pass  # best-effort: never fail the export over birth time
+        pass  # best-effort: never fail the restore over birth time

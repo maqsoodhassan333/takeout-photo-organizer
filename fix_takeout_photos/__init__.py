@@ -1,9 +1,9 @@
-"""fix_takeout_photos: export, organize, and report on takeout photos/videos.
+"""fix_takeout_photos: restore, organize, and report on takeout photos/videos.
 
 Commands:
-    export-organize  Export to an output directory, then organize the results
+    restore-organize  Restore to an output directory, then organize the results
                      into year/month/date subfolders.
-    export  Copy photos/videos to an output directory, setting each file's
+    restore  Copy photos/videos to an output directory, setting each file's
             timestamp from its Google Takeout supplemental-metadata JSON
             (photoTakenTime, else creationTime) and writing its metadata
             (EXIF/QuickTime date + GPS) via ExifTool.
@@ -12,8 +12,8 @@ Commands:
     report  List photos/videos and their detected dates.
 
 Example:
-    fix-takeout-photos export-organize ~/Pictures/takeout ~/Pictures/organized --by month
-    fix-takeout-photos export ~/Pictures/takeout ~/Pictures/organized --origin phone
+    fix-takeout-photos restore-organize ~/Pictures/takeout ~/Pictures/organized --by month
+    fix-takeout-photos restore ~/Pictures/takeout ~/Pictures/organized --origin phone
     fix-takeout-photos organize ~/Pictures/organized --by month
     fix-takeout-photos report ~/Pictures/takeout
 """
@@ -21,7 +21,7 @@ Example:
 from __future__ import annotations
 
 from .cli import build_parser, main
-from .commands import cmd_export, cmd_export_organize, cmd_organize, cmd_report
+from .commands import cmd_restore, cmd_restore_organize, cmd_organize, cmd_report
 from .constants import (
     IMAGE_EXTENSIONS,
     MEDIA_EXTENSIONS,
@@ -53,8 +53,8 @@ __all__ = [
     "ExifTool",
     "build_parser",
     "classify_origin",
-    "cmd_export",
-    "cmd_export_organize",
+    "cmd_restore",
+    "cmd_restore_organize",
     "cmd_organize",
     "cmd_report",
     "creation_time_from",

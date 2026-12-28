@@ -11,8 +11,8 @@ on the dates it detects.
 
 | Command  | Description |
 | -------- | ----------- |
-| `export-organize` | Export to an output directory, then organize the results into `year`/`month`/`date` subfolders |
-| `export` | Copy photos/videos to an output directory, setting each file's timestamp and writing its metadata |
+| `restore-organize` | Restore to an output directory, then organize the results into `year`/`month`/`date` subfolders |
+| `restore` | Copy photos/videos to an output directory, setting each file's timestamp and writing its metadata |
 | `organize` | Move photos/videos into `year`/`month`/`date` subfolders |
 | `report` | List photos and videos and their detected dates |
 
@@ -46,47 +46,47 @@ brew install exiftool
 ```
 
 `report` works without it, and `organize` falls back to filename/mtime dates
-when it is missing. `export --no-metadata` / `export --dry-run` also work
-without it; a normal `export` fails fast with install instructions if the
+when it is missing. `restore --no-metadata` / `restore --dry-run` also work
+without it; a normal `restore` fails fast with install instructions if the
 binary is missing.
 
 ## Usage
 
-### export-organize
+### restore-organize
 
 Do it in one step: copy photos and videos from a folder into an output
 directory (setting each file's timestamp and writing its metadata), then
 organize the results into `year`/`month`/`date` subfolders.
 
 ```bash
-fix-takeout-photos export-organize ~/Pictures/takeout ~/Pictures/organized --by month
+fix-takeout-photos restore-organize ~/Pictures/takeout ~/Pictures/organized --by month
 ```
 
-`--by` accepts `year`, `month`, or `date`. It also accepts the `export` options
+`--by` accepts `year`, `month`, or `date`. It also accepts the `restore` options
 (`--origin`, `--media-type`, `--no-metadata`) and the `organize` option
 (`--metadata-only`), plus `--dry-run` to preview without changing anything.
 
-### export
+### restore
 
 Copy photos and videos from a folder (recursively) into an output directory,
 setting each file's timestamp from its matching
 `<name>.supplemental-metadata.json` file and writing its metadata.
 
 ```bash
-fix-takeout-photos export ~/Pictures/takeout ~/Pictures/organized
+fix-takeout-photos restore ~/Pictures/takeout ~/Pictures/organized
 ```
 
 Filter by where the photo originated in Google Photos (`googlePhotosOrigin`):
 
 ```bash
 # only photos uploaded from a phone
-fix-takeout-photos export ~/Pictures/takeout ~/Pictures/organized --origin phone
+fix-takeout-photos restore ~/Pictures/takeout ~/Pictures/organized --origin phone
 
 # only photos shared by a partner
-fix-takeout-photos export ~/Pictures/takeout ~/Pictures/organized --origin partner
+fix-takeout-photos restore ~/Pictures/takeout ~/Pictures/organized --origin partner
 
 # only photos uploaded from a desktop
-fix-takeout-photos export ~/Pictures/takeout ~/Pictures/organized --origin desktop
+fix-takeout-photos restore ~/Pictures/takeout ~/Pictures/organized --origin desktop
 ```
 
 `--origin` accepts `all` (default), `phone`, `desktop`, or `partner`. When a
@@ -96,7 +96,7 @@ Process only one kind of media:
 
 ```bash
 # only videos
-fix-takeout-photos export ~/Pictures/takeout ~/Pictures/organized --media-type videos
+fix-takeout-photos restore ~/Pictures/takeout ~/Pictures/organized --media-type videos
 ```
 
 `--media-type` accepts `all` (default), `photos`, or `videos`.
@@ -104,13 +104,13 @@ fix-takeout-photos export ~/Pictures/takeout ~/Pictures/organized --media-type v
 Skip writing metadata (only copy and set timestamps):
 
 ```bash
-fix-takeout-photos export ~/Pictures/takeout ~/Pictures/organized --no-metadata
+fix-takeout-photos restore ~/Pictures/takeout ~/Pictures/organized --no-metadata
 ```
 
 Preview without copying anything:
 
 ```bash
-fix-takeout-photos export ~/Pictures/takeout ~/Pictures/organized --dry-run
+fix-takeout-photos restore ~/Pictures/takeout ~/Pictures/organized --dry-run
 ```
 
 ### organize
