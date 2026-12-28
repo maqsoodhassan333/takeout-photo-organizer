@@ -12,6 +12,10 @@ authors = [{ name = "Maqsood" }]
 license = { text = "MIT" }
 keywords = ["photos", "videos", "organizer", "cli", "takeout", "exif"]
 dependencies = ["pyexiftool>=0.5"]
+
+[project.optional-dependencies]
+dev = ["pyright>=1.1"]
+
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
@@ -24,3 +28,7 @@ fix-takeout-photos = "fix_takeout_photos:main"
 
 [tool.setuptools]
 py-modules = ["fix_takeout_photos"]
+
+[tool.pyright]
+include = ["fix_takeout_photos.py", "tests"]
+typeCheckingMode = "standard"

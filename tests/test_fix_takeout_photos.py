@@ -185,7 +185,7 @@ class MetadataHelperTests(_FixtureTestCase):
     def test_find_metadata_json_match(self):
         image = _copy_media(self.tmp, DESKTOP_IMAGE, with_metadata=True)
         found = ftp.find_metadata_json(image)
-        self.assertIsNotNone(found)
+        assert found is not None
         self.assertEqual(found.name, DESKTOP_IMAGE + ftp.METADATA_SUFFIX)
 
     def test_find_metadata_json_no_match(self):
@@ -195,7 +195,7 @@ class MetadataHelperTests(_FixtureTestCase):
     def test_load_metadata_valid(self):
         image = _copy_media(self.tmp, DESKTOP_IMAGE, with_metadata=True)
         data = ftp.load_metadata(image)
-        self.assertIsInstance(data, dict)
+        assert isinstance(data, dict)
         self.assertEqual(data["creationTime"]["timestamp"], str(DESKTOP_TS))
 
     def test_load_metadata_missing(self):
