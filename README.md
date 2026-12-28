@@ -4,13 +4,16 @@
 Takeout photos **and videos**. It restores each file's real timestamp and
 writes its photo-taken time and GPS coordinates back into the file's metadata
 (EXIF for photos, QuickTime atoms for videos) using [ExifTool](https://exiftool.org).
+It can also organize your media into `year`/`month`/`date` folders and report
+on the dates it detects.
 
 ## Commands
 
 | Command  | Description |
 | -------- | ----------- |
-| `report` | List photos and videos and their detected dates |
 | `export` | Copy photos/videos to an output directory, setting each file's timestamp and writing its metadata |
+| `organize` | Move photos/videos into `year`/`month`/`date` subfolders |
+| `report` | List photos and videos and their detected dates |
 
 ## Installation
 
@@ -26,7 +29,8 @@ pip install -e .
 
 ### ExifTool binary
 
-Metadata writing requires the external [ExifTool](https://exiftool.org) binary
+Metadata writing (and EXIF date reading) requires the external
+[ExifTool](https://exiftool.org) binary
 (the `pyexiftool` Python package is a thin wrapper around it). Install it once:
 
 ```bash
@@ -40,25 +44,12 @@ brew install exiftool
 # download from https://exiftool.org and add to PATH
 ```
 
-`report` and `export --no-metadata` / `export --dry-run` work without it; a
-normal `export` fails fast with install instructions if the binary is missing.
+`report` works without it, and `organize` falls back to filename/mtime dates
+when it is missing. `export --no-metadata` / `export --dry-run` also work
+without it; a normal `export` fails fast with install instructions if the
+binary is missing.
 
 ## Usage
-
-### report
-
-List all photos and videos in a folder (recursively) and the date detected for
-each:
-
-```bash
-fix-takeout-photos report ~/Pictures/takeout
-```
-
-Process only one kind of media:
-
-```bash
-fix-takeout-photos report ~/Pictures/takeout --media-type videos
-```
 
 ### export
 
@@ -105,6 +96,57 @@ Preview without copying anything:
 
 ```bash
 fix-takeout-photos export ~/Pictures/takeout ~/Pictures/organized --dry-run
+```
+
+### organize
+
+Move photos and videos in a folder (recursively) into subfolders named by
+date, in place. The date for each file comes from its supplemental-metadata
+JSON, then its EXIF/QuickTime date, then its filename (and finally its
+modification time).
+
+```bash
+# into year folders: 2018/
+fix-takeout-photos organize ~/Pictures/organized --by year
+
+# into year/month folders: 2018/05/
+fix-takeout-photos organize ~/Pictures/organized --by month
+
+# into year/month/day folders: 2018/05/06/
+fix-takeout-photos organize ~/Pictures/organized --by date
+```
+
+`--by` accepts `year`, `month`, or `date`.
+
+Use only metadata (the supplemental-metadata JSON and EXIF/QuickTime date) for
+dates, skipping any file that has neither:
+
+```bash
+fix-takeout-photos organize ~/Pictures/organized --by month --metadata-only
+```
+
+Preview without moving anything:
+
+```bash
+fix-takeout-photos organize ~/Pictures/organized --by date --dry-run
+```
+
+Any matching `<name>.supplemental-metadata.json` sidecar is moved along with its
+media file.
+
+### report
+
+List all photos and videos in a folder (recursively) and the date detected for
+each:
+
+```bash
+fix-takeout-photos report ~/Pictures/takeout
+```
+
+Process only one kind of media:
+
+```bash
+fix-takeout-photos report ~/Pictures/takeout --media-type videos
 ```
 
 You can also run the module directly without installing:
