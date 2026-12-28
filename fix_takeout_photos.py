@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""fix_takeout_photos: report on and export takeout photos and videos.
+"""fix_takeout_photos: export, organize, and report on takeout photos/videos.
 
 Commands:
-    report  List photos/videos and their detected dates.
+    export-organize  Export to an output directory, then organize the results
+                     into year/month/date subfolders.
     export  Copy photos/videos to an output directory, setting each file's
             timestamp from its Google Takeout supplemental-metadata JSON
             (photoTakenTime, else creationTime) and writing its metadata
             (EXIF/QuickTime date + GPS) via ExifTool.
+    organize  Move photos/videos in a folder into year/month/date subfolders,
+              in place.
+    report  List photos/videos and their detected dates.
 
 Example:
-    fix-takeout-photos report ~/Pictures/takeout
+    fix-takeout-photos export-organize ~/Pictures/takeout ~/Pictures/organized --by month
     fix-takeout-photos export ~/Pictures/takeout ~/Pictures/organized --origin phone
+    fix-takeout-photos organize ~/Pictures/organized --by month
+    fix-takeout-photos report ~/Pictures/takeout
 """
 
 from __future__ import annotations
@@ -532,12 +538,71 @@ def cmd_organize(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_export_organize(args: argparse.Namespace) -> int:
+    """Export to *output*, then organize the results into date subfolders."""
+    code = cmd_export(
+        argparse.Namespace(
+            source=args.source, output=args.output, origin=args.origin,
+            dry_run=args.dry_run, media_type=args.media_type,
+            no_metadata=args.no_metadata,
+        )
+    )
+    if code != 0:
+        return code
+    if args.dry_run:
+        print(f"export-organize: [dry-run] would then organize {args.output} by {args.by}")
+        return 0
+    return cmd_organize(
+        argparse.Namespace(
+            source=args.output, by=args.by,
+            metadata_only=args.metadata_only, dry_run=False,
+        )
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="fix-takeout-photos",
-        description="Report on and export takeout photos.",
+        description="Export, organize, and report on takeout photos and videos.",
     )
     subparsers = parser.add_subparsers(dest="command")
+
+    export_organize = subparsers.add_parser(
+        "export-organize",
+        help="export to an output dir, then organize the results into date subfolders")
+    export_organize.add_argument("source", type=Path, help="folder to scan for photos")
+    export_organize.add_argument("output", type=Path, help="destination directory")
+    export_organize.add_argument(
+        "--by",
+        choices=["year", "month", "date"],
+        required=True,
+        help="folder granularity: year, month, or date",
+    )
+    export_organize.add_argument(
+        "--origin",
+        choices=["all", "phone", "desktop", "partner"],
+        default="all",
+        help="only process photos from this googlePhotosOrigin (default: all)",
+    )
+    export_organize.add_argument(
+        "--media-type",
+        choices=["all", "photos", "videos"],
+        default="all",
+        help="which media to process (default: all)",
+    )
+    export_organize.add_argument(
+        "--no-metadata", action="store_true",
+        help="skip writing EXIF/video metadata (only copy + set timestamps)",
+    )
+    export_organize.add_argument(
+        "--metadata-only", action="store_true",
+        help="use only metadata (JSON + EXIF) for dates; skip files without one",
+    )
+    export_organize.add_argument(
+        "--dry-run", action="store_true",
+        help="show what would be done without changing anything",
+    )
+    export_organize.set_defaults(func=cmd_export_organize)
 
     report = subparsers.add_parser(
         "report", help="list photos and their detected dates")

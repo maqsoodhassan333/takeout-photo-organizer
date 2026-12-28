@@ -11,6 +11,7 @@ on the dates it detects.
 
 | Command  | Description |
 | -------- | ----------- |
+| `export-organize` | Export to an output directory, then organize the results into `year`/`month`/`date` subfolders |
 | `export` | Copy photos/videos to an output directory, setting each file's timestamp and writing its metadata |
 | `organize` | Move photos/videos into `year`/`month`/`date` subfolders |
 | `report` | List photos and videos and their detected dates |
@@ -50,6 +51,20 @@ without it; a normal `export` fails fast with install instructions if the
 binary is missing.
 
 ## Usage
+
+### export-organize
+
+Do it in one step: copy photos and videos from a folder into an output
+directory (setting each file's timestamp and writing its metadata), then
+organize the results into `year`/`month`/`date` subfolders.
+
+```bash
+fix-takeout-photos export-organize ~/Pictures/takeout ~/Pictures/organized --by month
+```
+
+`--by` accepts `year`, `month`, or `date`. It also accepts the `export` options
+(`--origin`, `--media-type`, `--no-metadata`) and the `organize` option
+(`--metadata-only`), plus `--dry-run` to preview without changing anything.
 
 ### export
 

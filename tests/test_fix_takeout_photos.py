@@ -607,5 +607,53 @@ class OrganizeCommandTests(_FixtureTestCase):
         self.assertEqual(code, 1)
 
 
+class ExportOrganizeCommandTests(_FixtureTestCase):
+    def setUp(self):
+        super().setUp()
+        self.source = self.tmp / "source"
+        self.source.mkdir()
+        self.output = self.tmp / "output"
+
+    def _run(self, by: str = "year", origin: str = "all", media_type: str = "all",
+             no_metadata: bool = True, metadata_only: bool = False,
+             dry_run: bool = False) -> int:
+        return ftp.cmd_export_organize(
+            Namespace(source=self.source, output=self.output, by=by, origin=origin,
+                      media_type=media_type, no_metadata=no_metadata,
+                      metadata_only=metadata_only, dry_run=dry_run)
+        )
+
+    def test_export_then_organize(self):
+        _copy_media(self.source, DESKTOP_IMAGE, with_metadata=True)
+        self.assertEqual(self._run(by="date"), 0)
+        # photoTakenTime 1525633668 -> 2018-05-06
+        self.assertTrue((self.output / "2018" / "05" / "06" / DESKTOP_IMAGE).exists())
+        self.assertFalse((self.output / DESKTOP_IMAGE).exists())
+
+    def test_organize_by_month(self):
+        _copy_media(self.source, DESKTOP_IMAGE, with_metadata=True)
+        self.assertEqual(self._run(by="month"), 0)
+        self.assertTrue((self.output / "2018" / "05" / DESKTOP_IMAGE).exists())
+
+    def test_origin_filter(self):
+        _copy_media(self.source, PHONE_IMAGE, with_metadata=True)
+        _copy_media(self.source, DESKTOP_IMAGE, with_metadata=True)
+        self.assertEqual(self._run(by="year", origin="phone"), 0)
+        self.assertTrue((self.output / "2018" / PHONE_IMAGE).exists())
+        self.assertFalse((self.output / "2018" / DESKTOP_IMAGE).exists())
+
+    def test_dry_run_creates_nothing(self):
+        _copy_media(self.source, DESKTOP_IMAGE, with_metadata=True)
+        self.assertEqual(self._run(by="year", dry_run=True), 0)
+        self.assertFalse(self.output.exists())
+
+    def test_missing_source_dir(self):
+        code = ftp.cmd_export_organize(
+            Namespace(source=self.tmp / "nope", output=self.output, by="year", origin="all",
+                      media_type="all", no_metadata=True, metadata_only=False, dry_run=False)
+        )
+        self.assertEqual(code, 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
