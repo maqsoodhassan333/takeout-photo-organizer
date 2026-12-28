@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fix-takeout-photos"
+version = "0.1.0"
+description = "Report on and export takeout photos and videos"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Maqsood" }]
+license = { text = "MIT" }
+keywords = ["photos", "videos", "organizer", "cli", "takeout", "exif"]
+dependencies = ["pyexiftool>=0.5"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Utilities",
+]
+
+[project.scripts]
+fix-takeout-photos = "fix_takeout_photos:main"
+
+[tool.setuptools]
+py-modules = ["fix_takeout_photos"]

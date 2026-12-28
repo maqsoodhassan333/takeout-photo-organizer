@@ -1,0 +1,39 @@
+{
+  "title": "PXL_20220627_195428057.jpg",
+  "description": "",
+  "imageViews": "14",
+  "creationTime": {
+    "timestamp": "1656359806",
+    "formatted": "Jun 27, 2022, 7:56:46 PM UTC"
+  },
+  "photoTakenTime": {
+    "timestamp": "1656359668",
+    "formatted": "Jun 27, 2022, 7:54:28 PM UTC"
+  },
+  "geoData": {
+    "latitude": 43.7884722,
+    "longitude": -79.84728330000002,
+    "altitude": 235.09,
+    "latitudeSpan": 0.0,
+    "longitudeSpan": 0.0
+  },
+  "geoDataExif": {
+    "latitude": 43.7884722,
+    "longitude": -79.84728330000002,
+    "altitude": 235.09,
+    "latitudeSpan": 0.0,
+    "longitudeSpan": 0.0
+  },
+  "people": [{
+    "name": "John Smith"
+  }],
+  "url": "https://photos.google.com/photo/placeholder",
+  "googlePhotosOrigin": {
+    "mobileUpload": {
+      "deviceFolder": {
+        "localFolderName": ""
+      },
+      "deviceType": "ANDROID_PHONE"
+    }
+  }
+}

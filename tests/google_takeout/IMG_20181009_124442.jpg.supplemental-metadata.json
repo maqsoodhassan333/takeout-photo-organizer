@@ -1,0 +1,39 @@
+{
+  "title": "IMG_20181009_124442.jpg",
+  "description": "",
+  "imageViews": "57",
+  "creationTime": {
+    "timestamp": "1539125066",
+    "formatted": "Oct 9, 2018, 10:44:26 PM UTC"
+  },
+  "photoTakenTime": {
+    "timestamp": "1539103482",
+    "formatted": "Oct 9, 2018, 4:44:42 PM UTC"
+  },
+  "geoData": {
+    "latitude": 45.4327,
+    "longitude": -75.711275,
+    "altitude": 8.32,
+    "latitudeSpan": 0.0,
+    "longitudeSpan": 0.0
+  },
+  "geoDataExif": {
+    "latitude": 45.4327,
+    "longitude": -75.711275,
+    "altitude": 8.32,
+    "latitudeSpan": 0.0,
+    "longitudeSpan": 0.0
+  },
+  "people": [{
+    "name": "John Smith"
+  }],
+  "url": "https://photos.google.com/photo/placeholder",
+  "googlePhotosOrigin": {
+    "mobileUpload": {
+      "deviceFolder": {
+        "localFolderName": ""
+      },
+      "deviceType": "ANDROID_PHONE"
+    }
+  }
+}

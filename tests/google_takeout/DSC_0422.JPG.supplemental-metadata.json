@@ -1,0 +1,36 @@
+{
+  "title": "DSC_0422.JPG",
+  "description": "",
+  "imageViews": "61",
+  "creationTime": {
+    "timestamp": "1525660181",
+    "formatted": "May 7, 2018, 2:29:41 AM UTC"
+  },
+  "photoTakenTime": {
+    "timestamp": "1525633668",
+    "formatted": "May 6, 2018, 7:07:48 PM UTC"
+  },
+  "geoData": {
+    "latitude": 43.6421233,
+    "longitude": -79.38624,
+    "altitude": 47.0,
+    "latitudeSpan": 0.0,
+    "longitudeSpan": 0.0
+  },
+  "geoDataExif": {
+    "latitude": 43.6421233,
+    "longitude": -79.38624,
+    "altitude": 47.0,
+    "latitudeSpan": 0.0,
+    "longitudeSpan": 0.0
+  },
+  "people": [{
+    "name": "John Smith"
+  }],
+  "url": "https://photos.google.com/photo/placeholder",
+  "googlePhotosOrigin": {
+    "driveDesktopUploader": {
+      "version": "BACKUP_AND_SYNC"
+    }
+  }
+}
