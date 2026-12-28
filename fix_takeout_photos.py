@@ -306,6 +306,75 @@ def update_metadata(exif_tool: ExifToolType, path: Path, data: dict) -> None:
         print(f"  warning: could not write metadata to {path.name}: {exc}", file=sys.stderr)
 
 
+# EXIF/QuickTime tags that hold the capture date, most specific first.
+_DATE_TAGS = ["DateTimeOriginal", "CreateDate", "MediaCreateDate"]
+_EXIF_TIME_FORMAT = "%Y:%m:%d %H:%M:%S"
+
+
+def read_exif_dates(exif_tool: ExifToolType, paths: list[Path]) -> dict[Path, datetime | None]:
+    """Read capture dates from media files in a single ExifTool call.
+
+    Returns a map of ``path -> datetime`` (or ``None`` when no date tag is
+    present). Requires the external ``exiftool`` binary; callers should only
+    invoke this when it is available.
+    """
+    if not paths:
+        return {}
+    args = ["-d", _EXIF_TIME_FORMAT, *_DATE_TAGS, *[str(p) for p in paths]]
+    try:
+        results = exif_tool.execute(*args)
+    except Exception as exc:
+        print(f"  warning: could not read EXIF dates: {exc}", file=sys.stderr)
+        return {p: None for p in paths}
+
+    by_path: dict[Path, datetime | None] = {}
+    for path in paths:
+        info = results.get(str(path)) if isinstance(results, dict) else None
+        dt: datetime | None = None
+        if isinstance(info, dict):
+            for tag in _DATE_TAGS:
+                value = info.get(tag)
+                if isinstance(value, str):
+                    try:
+                        dt = datetime.strptime(value, _EXIF_TIME_FORMAT)
+                        break
+                    except ValueError:
+                        continue
+        by_path[path] = dt
+    return by_path
+
+
+def organize_date(
+    path: Path,
+    data: dict | None,
+    exif_date: datetime | None,
+    metadata_only: bool,
+) -> datetime | None:
+    """Resolve the date used to organize a file.
+
+    Priority: supplemental-metadata JSON, then EXIF/QuickTime date, then
+    (unless ``metadata_only``) filename, then file mtime. Returns ``None`` when
+    no source yields a date (only possible in ``metadata_only`` mode).
+    """
+    ts = effective_timestamp(data)
+    if ts is not None:
+        return datetime.fromtimestamp(ts)
+    if exif_date is not None:
+        return exif_date
+    if metadata_only:
+        return None
+    return file_date(path)
+
+
+def organize_target(root: Path, dt: datetime, by: str) -> Path:
+    """Destination subdirectory for a date, based on the ``by`` granularity."""
+    if by == "year":
+        return root / f"{dt.year:04d}"
+    if by == "month":
+        return root / f"{dt.year:04d}" / f"{dt.month:02d}"
+    return root / f"{dt.year:04d}" / f"{dt.month:02d}" / f"{dt.day:02d}"
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     root = args.directory.resolve()
     if not root.is_dir():
@@ -390,6 +459,79 @@ def cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_organize(args: argparse.Namespace) -> int:
+    source = args.source.resolve()
+    if not source.is_dir():
+        print(f"error: not a directory: {source}", file=sys.stderr)
+        return 1
+
+    media = iter_media(source)
+    if not media:
+        print(f"organize: no media found in {source}")
+        return 0
+
+    # EXIF reading needs pyexiftool + the exiftool binary; degrade gracefully.
+    exif_tool = None
+    exif_dates: dict[Path, datetime | None] = {}
+    if ExifTool is not None and shutil.which("exiftool") is not None:
+        exif_tool = ExifTool(common_args=None)
+        try:
+            exif_tool.run()
+        except Exception as exc:
+            print(f"warning: could not start exiftool: {exc}", file=sys.stderr)
+            exif_tool = None
+        else:
+            exif_dates = read_exif_dates(exif_tool, media)
+
+    moved = skipped = 0
+    try:
+        for path in media:
+            data = load_metadata(path)
+            dt = organize_date(path, data, exif_dates.get(path), args.metadata_only)
+            if dt is None:
+                print(f"  skip (no date): {path.name}")
+                skipped += 1
+                continue
+
+            dest_dir = organize_target(source, dt, args.by)
+            if not args.dry_run:
+                dest_dir.mkdir(parents=True, exist_ok=True)
+
+            dest = dest_dir / path.name
+            counter = 1
+            while dest.exists():
+                dest = dest_dir / f"{path.stem}-{counter}{path.suffix}"
+                counter += 1
+
+            # Move the sidecar JSON alongside the media, if present.
+            sidecar = find_metadata_json(path)
+            sidecar_dest = None
+            if sidecar is not None and not args.dry_run:
+                sidecar_dest = dest_dir / sidecar.name
+                c = 1
+                while sidecar_dest.exists():
+                    sidecar_dest = dest_dir / f"{sidecar.stem}-{c}{sidecar.suffix}"
+                    c += 1
+
+            if args.dry_run:
+                print(f"  [dry-run] {path.name} -> {dest}")
+            else:
+                if dest != path:
+                    shutil.move(str(path), str(dest))
+                if sidecar is not None and sidecar_dest is not None:
+                    shutil.move(str(sidecar), str(sidecar_dest))
+                print(f"  moved: {path.name} -> {dest}")
+            moved += 1
+    finally:
+        if exif_tool is not None:
+            exif_tool.terminate()
+
+    verb = "would be moved" if args.dry_run else "moved"
+    suffix = f", {skipped} skipped (no date)" if skipped else ""
+    print(f"organize: {moved} file(s) {verb}{suffix}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="fix-takeout-photos",
@@ -433,6 +575,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="show what would be copied without changing anything",
     )
     export.set_defaults(func=cmd_export)
+
+    organize = subparsers.add_parser(
+        "organize", help="move photos/videos into year/month/date subfolders")
+    organize.add_argument("source", type=Path, help="folder to organize in place")
+    organize.add_argument(
+        "--by",
+        choices=["year", "month", "date"],
+        required=True,
+        help="folder granularity: year, month, or date",
+    )
+    organize.add_argument(
+        "--metadata-only", action="store_true",
+        help="use only metadata (JSON + EXIF) for dates; skip files without one",
+    )
+    organize.add_argument(
+        "--dry-run", action="store_true",
+        help="show what would be moved without changing anything",
+    )
+    organize.set_defaults(func=cmd_organize)
 
     return parser
 

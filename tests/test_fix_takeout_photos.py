@@ -461,5 +461,151 @@ class MetadataWriteTests(_FixtureTestCase):
         self.assertIn("GPSPosition", meta)
 
 
+class OrganizeTargetTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path("/data")
+        self.dt = datetime(2024, 1, 5, 12, 30, 0)
+
+    def test_year(self):
+        self.assertEqual(ftp.organize_target(self.root, self.dt, "year"),
+                         self.root / "2024")
+
+    def test_month(self):
+        self.assertEqual(ftp.organize_target(self.root, self.dt, "month"),
+                         self.root / "2024" / "01")
+
+    def test_date(self):
+        self.assertEqual(ftp.organize_target(self.root, self.dt, "date"),
+                         self.root / "2024" / "01" / "05")
+
+    def test_zero_padding(self):
+        dt = datetime(2024, 12, 31)
+        self.assertEqual(ftp.organize_target(self.root, dt, "date"),
+                         self.root / "2024" / "12" / "31")
+
+
+class OrganizeDateTests(_FixtureTestCase):
+    def test_prefers_metadata(self):
+        path = _copy_media(self.tmp, DESKTOP_IMAGE, with_metadata=True)
+        dt = ftp.organize_date(path, {"photoTakenTime": {"timestamp": "1525633668"}},
+                              datetime(2000, 1, 1), metadata_only=False)
+        self.assertEqual(dt, datetime.fromtimestamp(1525633668))
+
+    def test_falls_back_to_exif(self):
+        path = _copy_media(self.tmp, DESKTOP_IMAGE, with_metadata=False)
+        dt = ftp.organize_date(path, None, datetime(2000, 2, 3), metadata_only=False)
+        self.assertEqual(dt, datetime(2000, 2, 3))
+
+    def test_falls_back_to_filename(self):
+        path = _copy_media(self.tmp, DESKTOP_IMAGE, with_metadata=False)
+        dt = ftp.organize_date(path, None, None, metadata_only=False)
+        # DSC_0422 has no date in the name -> mtime fallback (not None)
+        self.assertIsNotNone(dt)
+
+    def test_metadata_only_skips_when_no_metadata(self):
+        path = _copy_media(self.tmp, DESKTOP_IMAGE, with_metadata=False)
+        dt = ftp.organize_date(path, None, None, metadata_only=True)
+        self.assertIsNone(dt)
+
+    def test_metadata_only_uses_exif(self):
+        path = _copy_media(self.tmp, DESKTOP_IMAGE, with_metadata=False)
+        dt = ftp.organize_date(path, None, datetime(2001, 3, 4), metadata_only=True)
+        self.assertEqual(dt, datetime(2001, 3, 4))
+
+
+class ReadExifDatesTests(unittest.TestCase):
+    class _FakeExifTool:
+        """Minimal stand-in exposing an ``execute`` method."""
+
+        def __init__(self, results: object):
+            self._results = results
+
+        def execute(self, *args: object) -> object:
+            return self._results
+
+    def test_empty_paths(self):
+        self.assertEqual(ftp.read_exif_dates(self._FakeExifTool({}), []), {})  # type: ignore[arg-type]
+
+    def test_parses_results(self):
+        p = Path("/x/a.jpg")
+        fake = self._FakeExifTool({str(p): {"DateTimeOriginal": "2024:01:15 12:34:56"}})
+        result = ftp.read_exif_dates(fake, [p])  # type: ignore[arg-type]
+        self.assertEqual(result[p], datetime(2024, 1, 15, 12, 34, 56))
+
+    def test_missing_tag_is_none(self):
+        p = Path("/x/a.jpg")
+        fake = self._FakeExifTool({str(p): {}})
+        self.assertEqual(ftp.read_exif_dates(fake, [p]), {p: None})  # type: ignore[arg-type]
+
+    def test_execute_failure_returns_none(self):
+        p = Path("/x/a.jpg")
+
+        class _Boom:
+            def execute(self, *args: object) -> object:
+                raise RuntimeError("boom")
+
+        self.assertEqual(ftp.read_exif_dates(_Boom(), [p]), {p: None})  # type: ignore[arg-type]
+
+
+
+
+class OrganizeCommandTests(_FixtureTestCase):
+    def setUp(self):
+        super().setUp()
+        self.source = self.tmp / "source"
+        self.source.mkdir()
+
+    def _run(self, by: str = "year", metadata_only: bool = False,
+             dry_run: bool = False) -> int:
+        return ftp.cmd_organize(
+            Namespace(source=self.source, by=by, metadata_only=metadata_only,
+                      dry_run=dry_run)
+        )
+
+    def test_organize_by_year(self):
+        _copy_media(self.source, DESKTOP_IMAGE, with_metadata=True)
+        self.assertEqual(self._run(by="year"), 0)
+        self.assertTrue((self.source / "2018" / DESKTOP_IMAGE).exists())
+        self.assertFalse((self.source / DESKTOP_IMAGE).exists())
+
+    def test_organize_by_month(self):
+        _copy_media(self.source, DESKTOP_IMAGE, with_metadata=True)
+        self.assertEqual(self._run(by="month"), 0)
+        # photoTakenTime 1525633668 -> 2018-05-06
+        self.assertTrue((self.source / "2018" / "05" / DESKTOP_IMAGE).exists())
+
+    def test_organize_by_date(self):
+        _copy_media(self.source, DESKTOP_IMAGE, with_metadata=True)
+        self.assertEqual(self._run(by="date"), 0)
+        self.assertTrue((self.source / "2018" / "05" / "06" / DESKTOP_IMAGE).exists())
+
+    def test_moves_sidecar(self):
+        _copy_media(self.source, DESKTOP_IMAGE, with_metadata=True)
+        self.assertEqual(self._run(by="year"), 0)
+        self.assertTrue((self.source / "2018" / (DESKTOP_IMAGE + ftp.METADATA_SUFFIX)).exists())
+        self.assertFalse((self.source / (DESKTOP_IMAGE + ftp.METADATA_SUFFIX)).exists())
+
+    def test_dry_run_moves_nothing(self):
+        _copy_media(self.source, DESKTOP_IMAGE, with_metadata=True)
+        self.assertEqual(self._run(by="year", dry_run=True), 0)
+        self.assertTrue((self.source / DESKTOP_IMAGE).exists())
+        self.assertFalse((self.source / "2018").exists())
+
+    def test_metadata_only_skips_no_metadata(self):
+        _copy_media(self.source, DESKTOP_IMAGE, with_metadata=False)
+        self.assertEqual(self._run(by="year", metadata_only=True), 0)
+        # No sidecar, no EXIF available -> file stays in place.
+        self.assertTrue((self.source / DESKTOP_IMAGE).exists())
+
+    def test_empty_dir(self):
+        self.assertEqual(self._run(by="year"), 0)
+
+    def test_missing_dir(self):
+        code = ftp.cmd_organize(
+            Namespace(source=self.tmp / "nope", by="year", metadata_only=False, dry_run=False)
+        )
+        self.assertEqual(code, 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
