@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from .metadata import _timestamp_from
+from .metadata import effective_timestamp
 
 if TYPE_CHECKING:
     from exiftool import ExifTool as ExifToolType
@@ -54,18 +54,19 @@ def _format_exif_time(ts: int) -> str:
 
 
 def update_metadata(exif_tool: ExifToolType, path: Path, data: dict) -> None:
-    """Write photo-taken time and GPS metadata to *path* (best-effort).
+    """Write capture time and GPS metadata to *path* (best-effort).
 
     Writes ``DateTimeOriginal`` (EXIF/photos) and ``CreateDate``
-    (QuickTime/video) from ``photoTakenTime`` (UTC), plus ``GPSPosition`` and
+    (QuickTime/video) from the effective timestamp (``photoTakenTime``,
+    falling back to ``creationTime``) in UTC, plus ``GPSPosition`` and
     ``GPSAltitude`` from ``geoData``. ExifTool applies only the tags valid for
     the file's format. GPS is skipped when latitude/longitude are both 0.
     """
     args = ["-overwrite_original", "-q", "-q"]
 
-    taken_ts = _timestamp_from(data, "photoTakenTime")
-    if taken_ts is not None:
-        formatted = _format_exif_time(taken_ts)
+    ts = effective_timestamp(data)
+    if ts is not None:
+        formatted = _format_exif_time(ts)
         args += [f"-DateTimeOriginal={formatted}", f"-CreateDate={formatted}"]
 
     geo = data.get("geoData")
