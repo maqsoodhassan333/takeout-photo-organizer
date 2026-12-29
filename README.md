@@ -58,13 +58,28 @@ Do it in one step: copy photos and videos from a folder into an output
 directory (setting each file's timestamp and writing its metadata), then
 organize the results into `year`/`month`/`date` subfolders.
 
+**Usage**
+
 ```bash
+# with the package installed
 fix-takeout-photos restore-organize ~/Pictures/takeout ~/Pictures/organized --by month
+
+# without installing (run the module directly)
+python -m fix_takeout_photos restore-organize ~/Pictures/takeout ~/Pictures/organized --by month
 ```
 
-`--by` accepts `year`, `month`, or `date`. It also accepts the `restore` options
-(`--origin`, `--media-type`, `--no-metadata`) and the `organize` option
-(`--metadata-only`), plus `--dry-run` to preview without changing anything.
+**Options**
+
+| Option | Description |
+| ------ | ----------- |
+| `source` | Folder to scan for photos (positional) |
+| `output` | Destination directory (positional) |
+| `--by` | Folder granularity: `year`, `month`, or `date` (required) |
+| `--origin` | Only process photos from this `googlePhotosOrigin`: `all` (default), `phone`, `desktop`, `partner` |
+| `--media-type` | Which media to process: `all` (default), `photos`, `videos` |
+| `--no-metadata` | Skip writing EXIF/video metadata (only copy + set timestamps) |
+| `--metadata-only` | Use only metadata (JSON + EXIF) for dates; skip files without one |
+| `--dry-run` | Show what would be done without changing anything |
 
 ### restore
 
@@ -72,9 +87,30 @@ Copy photos and videos from a folder (recursively) into an output directory,
 setting each file's timestamp from its matching
 `<name>.supplemental-metadata.json` file and writing its metadata.
 
+**Usage**
+
 ```bash
+# with the package installed
 fix-takeout-photos restore ~/Pictures/takeout ~/Pictures/organized
+
+# without installing (run the module directly)
+python -m fix_takeout_photos restore ~/Pictures/takeout ~/Pictures/organized
 ```
+
+**Options**
+
+| Option | Description |
+| ------ | ----------- |
+| `source` | Folder to scan for photos (positional) |
+| `output` | Destination directory (positional) |
+| `--origin` | Only process photos from this `googlePhotosOrigin`: `all` (default), `phone`, `desktop`, `partner` |
+| `--media-type` | Which media to process: `all` (default), `photos`, `videos` |
+| `--no-metadata` | Skip writing EXIF/video metadata (only copy + set timestamps) |
+| `--by-folder` | Place `mobileUpload` files into subfolders named by `localFolderName` |
+| `--by-origin` | Place files into subfolders named by their origin (`phone`/`desktop`/`partner`) |
+| `--dry-run` | Show what would be copied without changing anything |
+
+**Examples**
 
 Filter by where the photo originated in Google Photos (`googlePhotosOrigin`):
 
@@ -143,6 +179,27 @@ date, in place. The date for each file comes from its supplemental-metadata
 JSON, then its EXIF/QuickTime date, then its filename (and finally its
 modification time).
 
+**Usage**
+
+```bash
+# with the package installed
+fix-takeout-photos organize ~/Pictures/organized --by month
+
+# without installing (run the module directly)
+python -m fix_takeout_photos organize ~/Pictures/organized --by month
+```
+
+**Options**
+
+| Option | Description |
+| ------ | ----------- |
+| `source` | Folder to organize in place (positional) |
+| `--by` | Folder granularity: `year`, `month`, or `date` (required) |
+| `--metadata-only` | Use only metadata (JSON + EXIF) for dates; skip files without one |
+| `--dry-run` | Show what would be moved without changing anything |
+
+**Examples**
+
 ```bash
 # into year folders: 2018/
 fix-takeout-photos organize ~/Pictures/organized --by year
@@ -153,8 +210,6 @@ fix-takeout-photos organize ~/Pictures/organized --by month
 # into year/month/day folders: 2018/05/06/
 fix-takeout-photos organize ~/Pictures/organized --by date
 ```
-
-`--by` accepts `year`, `month`, or `date`.
 
 Use only metadata (the supplemental-metadata JSON and EXIF/QuickTime date) for
 dates, skipping any file that has neither:
@@ -177,20 +232,29 @@ media file.
 List all photos and videos in a folder (recursively) and the date detected for
 each:
 
+**Usage**
+
 ```bash
+# with the package installed
 fix-takeout-photos report ~/Pictures/takeout
+
+# without installing (run the module directly)
+python -m fix_takeout_photos report ~/Pictures/takeout
 ```
+
+**Options**
+
+| Option | Description |
+| ------ | ----------- |
+| `directory` | Folder containing photos (positional) |
+| `--media-type` | Which media to process: `all` (default), `photos`, `videos` |
+
+**Examples**
 
 Process only one kind of media:
 
 ```bash
 fix-takeout-photos report ~/Pictures/takeout --media-type videos
-```
-
-You can also run the module directly without installing:
-
-```bash
-python -m fix_takeout_photos report ~/Pictures/takeout
 ```
 
 ## Running the tests
