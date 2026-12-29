@@ -179,7 +179,7 @@ fix-takeout-photos report ~/Pictures/takeout --media-type videos
 You can also run the module directly without installing:
 
 ```bash
-python fix_takeout_photos.py report ~/Pictures/takeout
+python -m fix_takeout_photos report ~/Pictures/takeout
 ```
 
 ## Running the tests
