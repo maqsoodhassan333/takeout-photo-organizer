@@ -11,6 +11,10 @@ from .constants import METADATA_SUFFIX
 def find_metadata_json(image: Path) -> Path | None:
     """Return the matching supplemental-metadata JSON for an image, if present."""
     candidate = image.with_name(image.name + METADATA_SUFFIX)
+    if candidate.is_file():
+        return candidate
+    # Fallback: retry with lowercase extension (e.g., .MP4 -> .mp4)
+    candidate = image.with_name(image.stem + image.suffix.lower() + METADATA_SUFFIX)
     return candidate if candidate.is_file() else None
 
 

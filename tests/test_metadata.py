@@ -139,6 +139,30 @@ class MetadataHelperTests(_FixtureTestCase):
         )
         self.assertIsNone(ftp.load_metadata(image))
 
+    def test_find_metadata_json_uppercase_extension(self):
+        """A file with .MP4 should match a sidecar named with .mp4."""
+        import shutil
+        from helpers import FIXTURES, VIDEO
+        # Copy the real video file but rename it to uppercase extension
+        src = FIXTURES / VIDEO
+        dest = self.tmp / "VID_20171102_123910.MP4"
+        shutil.copy2(src, dest)
+        # Copy the sidecar with its original lowercase name
+        meta_src = FIXTURES / (VIDEO + ftp.METADATA_SUFFIX)
+        shutil.copy2(meta_src, self.tmp / (VIDEO + ftp.METADATA_SUFFIX))
+        found = ftp.find_metadata_json(dest)
+        assert found is not None
+        self.assertEqual(found.name, VIDEO + ftp.METADATA_SUFFIX)
+
+    def test_find_metadata_json_uppercase_no_sidecar(self):
+        """Uppercase extension with no sidecar at all returns None."""
+        import shutil
+        from helpers import FIXTURES, VIDEO
+        src = FIXTURES / VIDEO
+        dest = self.tmp / "VID_20171102_123910.MP4"
+        shutil.copy2(src, dest)
+        self.assertIsNone(ftp.find_metadata_json(dest))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
