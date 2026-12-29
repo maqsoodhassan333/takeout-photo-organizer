@@ -113,6 +113,17 @@ are copied into `output/<localFolderName>/`. Files with an empty or missing
 `localFolderName`, and all non-phone files, are copied to the output root as
 usual.
 
+Place files into subfolders named by their origin (`googlePhotosOrigin`):
+
+```bash
+fix-takeout-photos restore ~/Pictures/takeout ~/Pictures/organized --by-origin
+```
+
+With `--by-origin`, files are copied into `output/<origin>/` where `<origin>` is
+`phone`, `desktop`, or `partner`. Files with no origin information are copied to
+the output root as usual. Combined with `--by-folder`, the folders are nested:
+`output/<origin>/<localFolderName>/`.
+
 Skip writing metadata (only copy and set timestamps):
 
 ```bash

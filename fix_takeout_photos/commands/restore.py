@@ -51,10 +51,14 @@ def cmd_restore(args: argparse.Namespace) -> int:
             ts = effective_timestamp(data)
 
             dest_dir = output
+            if getattr(args, "by_origin", False):
+                origin = classify_origin(data.get("googlePhotosOrigin")) if data else None
+                if origin is not None:
+                    dest_dir = dest_dir / origin
             if getattr(args, "by_folder", False):
                 folder = local_folder_name(data)
                 if folder is not None:
-                    dest_dir = output / folder
+                    dest_dir = dest_dir / folder
             dest = dest_dir / media.name
             counter = 1
             while dest.exists():

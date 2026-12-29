@@ -125,10 +125,11 @@ class RealFixtureRestoreTests(_FixtureTestCase):
         super().setUp()
         self.output = self.tmp / "output"
 
-    def _run(self, origin: str, by_folder: bool = False) -> int:
+    def _run(self, origin: str, by_folder: bool = False, by_origin: bool = False) -> int:
         return ftp.cmd_restore(
             Namespace(source=FIXTURES, output=self.output, origin=origin, dry_run=False,
-                      media_type="all", no_metadata=True, by_folder=by_folder)
+                      media_type="all", no_metadata=True, by_folder=by_folder,
+                      by_origin=by_origin)
         )
 
     def test_fixture_dir_present(self):
@@ -184,6 +185,30 @@ class RealFixtureRestoreTests(_FixtureTestCase):
     def test_by_folder_off_keeps_files_in_root(self):
         self.assertEqual(self._run("all", by_folder=False), 0)
         self.assertFalse((self.output / "Something").exists())
+        self.assertTrue((self.output / PHONE_IMAGE).exists())
+
+    def test_by_origin_uses_origin_folders(self):
+        self.assertEqual(self._run("all", by_origin=True), 0)
+        self.assertTrue((self.output / "desktop" / DESKTOP_IMAGE).exists())
+        self.assertTrue((self.output / "partner" / PARTNER_IMAGE).exists())
+        self.assertTrue((self.output / "phone" / PHONE_IMAGE).exists())
+        self.assertTrue((self.output / "phone" / PHONE_IMAGE_2).exists())
+        self.assertTrue((self.output / "phone" / VIDEO).exists())
+
+    def test_by_origin_and_by_folder_nest(self):
+        # IMG_20181009_124442.jpg is phone with localFolderName "Something".
+        self.assertEqual(self._run("all", by_origin=True, by_folder=True), 0)
+        self.assertTrue((self.output / "phone" / "Something" / PHONE_IMAGE).exists())
+        # Empty localFolderName -> just the origin folder.
+        self.assertTrue((self.output / "phone" / PHONE_IMAGE_2).exists())
+        self.assertTrue((self.output / "phone" / VIDEO).exists())
+        # Non-phone origins have no localFolderName -> just the origin folder.
+        self.assertTrue((self.output / "desktop" / DESKTOP_IMAGE).exists())
+        self.assertTrue((self.output / "partner" / PARTNER_IMAGE).exists())
+
+    def test_by_origin_off_keeps_files_in_root(self):
+        self.assertEqual(self._run("all", by_origin=False), 0)
+        self.assertFalse((self.output / "phone").exists())
         self.assertTrue((self.output / PHONE_IMAGE).exists())
 
 

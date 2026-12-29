@@ -88,6 +88,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="place mobileUpload files into subfolders named by localFolderName",
     )
     restore.add_argument(
+        "--by-origin", action="store_true",
+        help="place files into subfolders named by their origin (phone/desktop/partner)",
+    )
+    restore.add_argument(
         "--dry-run", action="store_true",
         help="show what would be copied without changing anything",
     )
