@@ -125,10 +125,10 @@ class RealFixtureRestoreTests(_FixtureTestCase):
         super().setUp()
         self.output = self.tmp / "output"
 
-    def _run(self, origin: str) -> int:
+    def _run(self, origin: str, by_folder: bool = False) -> int:
         return ftp.cmd_restore(
             Namespace(source=FIXTURES, output=self.output, origin=origin, dry_run=False,
-                      media_type="all", no_metadata=True)
+                      media_type="all", no_metadata=True, by_folder=by_folder)
         )
 
     def test_fixture_dir_present(self):
@@ -168,6 +168,23 @@ class RealFixtureRestoreTests(_FixtureTestCase):
         }
         for name, ts in expected.items():
             self.assertAlmostEqual((self.output / name).stat().st_mtime, ts, delta=1)
+
+    def test_by_folder_uses_local_folder_name(self):
+        # IMG_20181009_124442.jpg has localFolderName "Something"; the other
+        # phone files have an empty folder name and go to the root.
+        self.assertEqual(self._run("all", by_folder=True), 0)
+        self.assertTrue((self.output / "Something" / PHONE_IMAGE).exists())
+        # Empty localFolderName -> root.
+        self.assertTrue((self.output / PHONE_IMAGE_2).exists())
+        self.assertTrue((self.output / VIDEO).exists())
+        # Non-phone origins have no localFolderName -> root.
+        self.assertTrue((self.output / DESKTOP_IMAGE).exists())
+        self.assertTrue((self.output / PARTNER_IMAGE).exists())
+
+    def test_by_folder_off_keeps_files_in_root(self):
+        self.assertEqual(self._run("all", by_folder=False), 0)
+        self.assertFalse((self.output / "Something").exists())
+        self.assertTrue((self.output / PHONE_IMAGE).exists())
 
 
 class OrganizeCommandTests(_FixtureTestCase):

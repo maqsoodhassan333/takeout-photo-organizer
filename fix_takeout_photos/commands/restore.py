@@ -8,7 +8,7 @@ import sys
 
 from ..exiftool import ExifTool, _exiftool_missing, update_metadata
 from ..files import iter_media, set_file_timestamps
-from ..metadata import classify_origin, effective_timestamp, load_metadata
+from ..metadata import classify_origin, effective_timestamp, load_metadata, local_folder_name
 
 
 def cmd_restore(args: argparse.Namespace) -> int:
@@ -50,16 +50,22 @@ def cmd_restore(args: argparse.Namespace) -> int:
 
             ts = effective_timestamp(data)
 
-            dest = output / media.name
+            dest_dir = output
+            if getattr(args, "by_folder", False):
+                folder = local_folder_name(data)
+                if folder is not None:
+                    dest_dir = output / folder
+            dest = dest_dir / media.name
             counter = 1
             while dest.exists():
-                dest = output / f"{media.stem}-{counter}{media.suffix}"
+                dest = dest_dir / f"{media.stem}-{counter}{media.suffix}"
                 counter += 1
 
             if args.dry_run:
                 stamp = f" (timestamp={ts})" if ts is not None else ""
                 print(f"  [dry-run] {media.name} -> {dest}{stamp}")
             else:
+                dest_dir.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(media, dest)
                 if exif_tool is not None and data is not None:
                     update_metadata(exif_tool, dest, data)

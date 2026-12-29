@@ -84,6 +84,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="skip writing EXIF/video metadata (only copy + set timestamps)",
     )
     restore.add_argument(
+        "--by-folder", action="store_true",
+        help="place mobileUpload files into subfolders named by localFolderName",
+    )
+    restore.add_argument(
         "--dry-run", action="store_true",
         help="show what would be copied without changing anything",
     )

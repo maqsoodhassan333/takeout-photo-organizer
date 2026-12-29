@@ -39,6 +39,29 @@ def classify_origin(origin: object) -> str | None:
     return None
 
 
+def local_folder_name(data: dict | None) -> str | None:
+    """Return googlePhotosOrigin.mobileUpload.deviceFolder.localFolderName.
+
+    Only mobileUpload (phone) origins carry this; returns None when absent
+    or empty.
+    """
+    if not isinstance(data, dict):
+        return None
+    origin = data.get("googlePhotosOrigin")
+    if not isinstance(origin, dict):
+        return None
+    mobile = origin.get("mobileUpload")
+    if not isinstance(mobile, dict):
+        return None
+    folder = mobile.get("deviceFolder")
+    if not isinstance(folder, dict):
+        return None
+    name = folder.get("localFolderName")
+    if isinstance(name, str) and name.strip():
+        return name
+    return None
+
+
 def creation_time_from(data: dict | None) -> int | None:
     """Extract creationTime.timestamp (epoch seconds) from parsed metadata."""
     if not isinstance(data, dict):

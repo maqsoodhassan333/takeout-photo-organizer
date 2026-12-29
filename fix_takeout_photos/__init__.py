@@ -43,6 +43,7 @@ from .metadata import (
     effective_timestamp,
     find_metadata_json,
     load_metadata,
+    local_folder_name,
 )
 
 __all__ = [
@@ -63,6 +64,7 @@ __all__ = [
     "find_metadata_json",
     "iter_media",
     "load_metadata",
+    "local_folder_name",
     "main",
     "organize_date",
     "organize_target",

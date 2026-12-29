@@ -101,6 +101,18 @@ fix-takeout-photos restore ~/Pictures/takeout ~/Pictures/organized --media-type 
 
 `--media-type` accepts `all` (default), `photos`, or `videos`.
 
+Place phone uploads into subfolders named by their original device folder
+(`googlePhotosOrigin.mobileUpload.deviceFolder.localFolderName`):
+
+```bash
+fix-takeout-photos restore ~/Pictures/takeout ~/Pictures/organized --by-folder
+```
+
+With `--by-folder`, files uploaded from a phone that record a `localFolderName`
+are copied into `output/<localFolderName>/`. Files with an empty or missing
+`localFolderName`, and all non-phone files, are copied to the output root as
+usual.
+
 Skip writing metadata (only copy and set timestamps):
 
 ```bash

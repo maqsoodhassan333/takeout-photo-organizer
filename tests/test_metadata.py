@@ -87,6 +87,30 @@ class EffectiveTimestampTests(unittest.TestCase):
         self.assertIsNone(ftp.effective_timestamp(None))
 
 
+class LocalFolderNameTests(unittest.TestCase):
+    def test_phone_with_folder(self):
+        data = {"googlePhotosOrigin": {"mobileUpload": {"deviceFolder": {"localFolderName": "Something"}}}}
+        self.assertEqual(ftp.local_folder_name(data), "Something")
+
+    def test_phone_empty_folder(self):
+        data = {"googlePhotosOrigin": {"mobileUpload": {"deviceFolder": {"localFolderName": ""}}}}
+        self.assertIsNone(ftp.local_folder_name(data))
+
+    def test_phone_no_device_folder(self):
+        data = {"googlePhotosOrigin": {"mobileUpload": {"deviceType": "ANDROID_PHONE"}}}
+        self.assertIsNone(ftp.local_folder_name(data))
+
+    def test_desktop_has_no_folder(self):
+        data = {"googlePhotosOrigin": {"driveDesktopUploader": {"version": "BACKUP_AND_SYNC"}}}
+        self.assertIsNone(ftp.local_folder_name(data))
+
+    def test_none_input(self):
+        self.assertIsNone(ftp.local_folder_name(None))
+
+    def test_no_origin(self):
+        self.assertIsNone(ftp.local_folder_name({}))
+
+
 class MetadataHelperTests(_FixtureTestCase):
     def test_find_metadata_json_match(self):
         image = _copy_media(self.tmp, DESKTOP_IMAGE, with_metadata=True)
