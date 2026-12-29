@@ -5,7 +5,10 @@ Takeout photos **and videos**. It restores each file's real timestamp and
 writes its photo-taken time and GPS coordinates back into the file's metadata
 (EXIF for photos, QuickTime atoms for videos) using [ExifTool](https://exiftool.org).
 It can also organize your media into `year`/`month`/`date` folders and report
-on the dates it detects.
+on the dates it detects. It can filter and sort your media by how and where it
+was uploaded to Google Photos — from a phone, a desktop, or a partner account —
+and by the original on-device folder, so you can restore just the media you want
+and group it the way it was organized on your devices.
 
 ## Commands
 
@@ -112,7 +115,14 @@ python -m fix_takeout_photos restore ~/Pictures/takeout ~/Pictures/organized
 
 **Examples**
 
-Filter by where the photo originated in Google Photos (`googlePhotosOrigin`):
+Filter by how and where the media was uploaded to Google Photos. Each item's
+`googlePhotosOrigin` field records how it got there:
+
+| `--origin` value | `googlePhotosOrigin` | How / where it was uploaded |
+| ---------------- | -------------------- | --------------------------- |
+| `phone` | `mobileUpload` | Uploaded from a phone or other mobile device (records the device type, e.g. `ANDROID_PHONE`, and the original on-device folder) |
+| `desktop` | `driveDesktopUploader` | Uploaded from a desktop computer, typically via Google Drive Backup and Sync |
+| `partner` | `fromPartnerSharing` | Shared with you by a partner account, rather than uploaded by you directly |
 
 ```bash
 # only photos uploaded from a phone
@@ -127,6 +137,8 @@ fix-takeout-photos restore ~/Pictures/takeout ~/Pictures/organized --origin desk
 
 `--origin` accepts `all` (default), `phone`, `desktop`, or `partner`. When a
 specific value is given, only matching photos are copied; `all` copies everything.
+Files with no `googlePhotosOrigin` information are skipped when a specific value
+is given.
 
 Process only one kind of media:
 
